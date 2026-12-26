@@ -23,7 +23,10 @@ import org.json.JSONObject;
  */
 final class Updater {
     /** HEAD zeigt immer auf den Standard-Branch, egal wie er heißt. */
-    static final String SOURCE = "https://raw.githubusercontent.com/jona12-max/75days-updates/HEAD/";
+    static final String[] SOURCES = {
+        "https://raw.githubusercontent.com/jona12-max/75days-updates/HEAD/",
+        "https://raw.githubusercontent.com/jona12-max/75days/HEAD/update/"
+    };
     private static final long MAX_BYTES = 50L * 1024 * 1024;
 
     interface Progress {
@@ -50,6 +53,19 @@ final class Updater {
             throw new Exception("HTTP " + h.getResponseCode());
         }
         return h;
+    }
+
+    /** Nimmt die erste Quelle, die antwortet, und merkt sie sich für den Download. */
+    static JSONObject latest() throws Exception {
+        Exception last = null;
+        for (String s : SOURCES) {
+            try {
+                return latest(s).put("source", s);
+            } catch (Exception e) {
+                last = e;
+            }
+        }
+        throw last;
     }
 
     static JSONObject latest(String source) throws Exception {

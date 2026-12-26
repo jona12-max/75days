@@ -49,25 +49,27 @@ const nextFlex = S => FLEX[S.flex.length % 3 === 1 ? 1 : 0];
 const FLEX_GOAL = 3;
 
 const TIPS = [
-  ['Heißhunger', ['Wenn der Hunger kommt, dann trink erst ein großes Glas Wasser und warte zehn Minuten.', 'Danach etwas mit Eiweiß: Skyr, Hüttenkäse oder zwei Eier. Das hält länger satt als Süßes.', 'Abends oft Heißhunger? Dann war das Mittagessen meist zu klein. Mehr Eiweiß am Tag hilft.']],
+  ['Genug pflanzliches Eiweiß', ['Bau jede Hauptmahlzeit um eine Quelle: Tofu, Tempeh, Sojagranulat, Seitan, Linsen, Bohnen oder Kichererbsen.', 'Soja liefert am meisten pro Bissen. Wechsel über den Tag mit Hülsenfrüchten und Vollkorn ab.', 'Fehlt am Abend noch etwas, hilft ein Shake aus Soja- oder Erbseneiweiß. Eine Portion bringt etwa 20 bis 25 g.']],
+  ['B12 und andere Nährstoffe', ['Nimm Vitamin B12 regelmäßig als Präparat. Die Deutsche Gesellschaft für Ernährung (DGE) empfiehlt das allen, die vegan essen.', 'Jodsalz allein reicht laut DGE nicht. Besprich ein Jodpräparat mit deinem Arzt oder deiner Ärztin und lass dabei auch B12 und Eisen prüfen.', 'Kauf Sojadrink und Sojajoghurt mit zugesetztem Calcium. Omega-3 gibt es als Öl aus Mikroalgen.']],
+  ['Heißhunger', ['Wenn der Hunger kommt, dann trink erst ein großes Glas Wasser und warte zehn Minuten.', 'Danach etwas mit Eiweiß: Edamame, Räuchertofu oder Sojajoghurt mit Nüssen. Das hält länger satt als Süßes.', 'Abends oft Heißhunger? Dann war das Mittagessen meist zu klein. Mehr Eiweiß am Tag hilft.']],
   ['Nachtdienst', ['Pack für 25 Stunden: zwei richtige Mahlzeiten und zwei Snacks mit Eiweiß. Automat und Lieferdienst gewinnen nur, wenn nichts anderes da ist.', 'Iss mittags und am frühen Abend richtig. Zwischen Mitternacht und 6 Uhr nur etwas Kleines, wenn du Hunger hast.', 'Am Morgen danach: kleines Frühstück, dann schlafen. Nicht hungrig einkaufen.', 'Mehr Hunger am Tag danach ist normal. Leg dir das Essen dafür schon vorher bereit.']],
-  ['Kantine und unterwegs', ['Such zuerst das Eiweiß aus, dann Gemüse oder Salat, zuletzt die Beilage.', 'Beim Bäcker: belegtes Vollkornbrötchen mit Ei, Pute oder Käse statt süßes Gebäck.', 'Soßen und Dressing extra geben lassen.']],
-  ['Essen gehen, Feiern, Alkohol', ['Ein Essen macht keine Woche kaputt. Genieß es und mach bei der nächsten Mahlzeit normal weiter.', 'Entscheide vorher, wie viel du trinkst. Jedes zweite Glas Wasser.', 'Geh nicht ausgehungert hin. Ein Skyr vorher reicht.']],
-  ['Keine Zeit zum Kochen', ['Koch immer die doppelte Menge und frier die Hälfte ein.', 'Notvorrat: Tiefkühlgemüse, Eier, Skyr, Thunfisch, Bohnen aus der Dose. Daraus wird in zehn Minuten ein Essen.', 'Plan am Sonntag nur zwei Gerichte. Mehr brauchst du nicht.']],
+  ['Kantine und unterwegs', ['Such zuerst das Eiweiß aus, dann Gemüse oder Salat, zuletzt die Beilage.', 'Beim Bäcker: Vollkornbrötchen mit Hummus statt süßes Gebäck. Ein Stück Räuchertofu von zu Hause macht daraus eine Mahlzeit.', 'Soßen und Dressing extra geben lassen.']],
+  ['Essen gehen, Feiern, Alkohol', ['Ein Essen macht keine Woche kaputt. Genieß es und mach bei der nächsten Mahlzeit normal weiter.', 'Entscheide vorher, wie viel du trinkst. Jedes zweite Glas Wasser.', 'Geh nicht ausgehungert hin. Ein Sojajoghurt vorher reicht.']],
+  ['Keine Zeit zum Kochen', ['Koch immer die doppelte Menge und frier die Hälfte ein.', 'Notvorrat: Tiefkühlgemüse, Räuchertofu, rote Linsen, Bohnen und Kichererbsen aus der Dose. Daraus wird in zehn Minuten ein Essen.', 'Plan am Sonntag nur zwei Gerichte. Mehr brauchst du nicht.']],
   ['Das Gewicht steht', ['Schau auf den 7-Tage-Schnitt. Salz, Schlafmangel und neues Training halten Wasser, das verschwindet wieder.', 'Steht er zwei Wochen, ändere genau eine Sache: Beilage halbieren, Snacks streichen oder täglich 20 Minuten mehr gehen.', 'Wird der Bauchumfang kleiner, läuft es trotzdem.']],
   ['Nach einem Ausrutscher', ['Die nächste Mahlzeit zählt, nicht der nächste Montag.', 'Nichts auslassen, um es auszugleichen. Das führt meist zum nächsten Heißhunger.', 'Frag dich kurz: Was war der Auslöser? Schreib einen Wenn-dann-Satz dafür auf.']],
 ];
 // Eiweißwerte sind gerundete Schätzungen aus üblichen Nährwertangaben.
 const MEALS = [
-  ['Skyr-Bowl', '300 g Skyr, Beeren, 40 g Haferflocken', 38],
-  ['Rührei mit Hüttenkäse', '3 Eier, 150 g Hüttenkäse, Tomaten, 1 Scheibe Vollkornbrot', 42],
-  ['Hähnchen vom Blech', '180 g Hähnchenbrust, Paprika, Zucchini, Kartoffeln. Gut für zwei Tage.', 45],
+  ['Overnight Oats', '60 g Haferflocken, 300 ml Sojadrink, 30 g veganes Eiweißpulver, Beeren. Abends anrühren.', 40],
+  ['Rührtofu', '200 g Tofu, Tomaten, Spinat, 2 Scheiben Vollkornbrot', 35],
+  ['Tofu vom Blech', '200 g Tofu, 100 g Kichererbsen, Paprika, Zucchini, Kartoffeln. Gleich doppelt machen.', 38],
   ['Linsen-Bolognese', '100 g rote Linsen, Tomaten, Möhren, etwas Vollkornnudeln. Lässt sich einfrieren.', 32],
-  ['Chili', '125 g mageres Hack, Kidneybohnen, Paprika, Mais. Lässt sich einfrieren.', 35],
-  ['Lachs mit Brokkoli', '150 g Lachs, viel Brokkoli, Kartoffeln', 35],
+  ['Chili sin Carne', '50 g Sojagranulat, Kidneybohnen, Paprika, Mais. Lässt sich einfrieren.', 35],
+  ['Tempeh mit Brokkoli', '150 g Tempeh, viel Brokkoli, Kartoffeln', 36],
   ['Tofu-Pfanne', '200 g Tofu, Tiefkühlgemüse, etwas Reis', 33],
-  ['Thunfisch-Bohnen-Salat', '1 Dose Thunfisch, weiße Bohnen, Gurke, Zwiebel. Ohne Kochen.', 40],
-  ['Box für den Nachtdienst', '200 g Hüttenkäse, Gemüsesticks, 1 Apfel', 25],
+  ['Linsen-Bohnen-Salat', '1 Dose Linsen, halbe Dose weiße Bohnen, Gurke, Zwiebel, 30 g Kürbiskerne. Ohne Kochen.', 35],
+  ['Box für den Nachtdienst', '150 g Edamame, 1 Vollkornbrot mit Hummus, Gemüsesticks, 1 Apfel', 25],
 ];
 const DAILY = [
   'Leg die Sporttasche heute Abend an die Tür. Was bereitliegt, passiert eher.',

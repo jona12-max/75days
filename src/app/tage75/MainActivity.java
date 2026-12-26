@@ -268,7 +268,7 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     try {
-                        updateState("latest", Updater.latest(Updater.SOURCE));
+                        updateState("latest", Updater.latest());
                     } catch (Exception e) {
                         updateState("offline", null);
                     }
@@ -289,7 +289,8 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     try {
-                        File f = Updater.download(Updater.SOURCE, Updater.latest(Updater.SOURCE), c.getCacheDir(), new Updater.Progress() {
+                        JSONObject info = Updater.latest();
+                        File f = Updater.download(info.getString("source"), info, c.getCacheDir(), new Updater.Progress() {
                             @Override
                             public void percent(int p) {
                                 updateState("progress", p);

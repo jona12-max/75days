@@ -113,3 +113,8 @@ t('Nach Kraft am Sonntag bleibt der Montag ohne Kraft', () => {
   const S = S0(); S.weeks['2027-01-11'] = { p: E.suggestWeek(['R', 'N', '', 'D', 'R', 'F', 'F']) }; a.equal(S.weeks['2027-01-11'].p[6].t, 'kraft');
   const p = E.weekPlan(S, '2027-01-18'); a.ok(!E.isStrength(p[0].t)); a.equal(E.strengthPlanned(p), 3);
 });
+
+t('Alle Ernährungstexte sind vegan', () => {
+  const C = require('../www/coach.js'), texts = JSON.stringify([C.TIPS, C.MEALS, C.DAILY]);
+  a.doesNotMatch(texts, /skyr|quark|käse|(?<!soja)joghurt|milch|\bei(er)?\b|rührei|fleisch|\bhack|pute|hähnchen|huhn|fisch|lachs|honig|butter|whey|schinken|speck|wurst/i);
+});

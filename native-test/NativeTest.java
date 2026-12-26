@@ -36,6 +36,8 @@ public class NativeTest {
       Class<?> pc = Class.forName("app.tage75.Updater$Progress"); Object pr = java.lang.reflect.Proxy.newProxyInstance(pc.getClassLoader(), new Class<?>[]{pc}, new java.lang.reflect.InvocationHandler() { public Object invoke(Object o, java.lang.reflect.Method m, Object[] a) { p.add((Integer) a[0]); return null; } });
       assertEquals(f, up("download", src, info, dir, pr)); assertArrayEquals(apk, java.nio.file.Files.readAllBytes(f.toPath())); assertEquals(100, (int) p.get(p.size() - 1));
       try { up("install", c(), f); fail(); } catch (Exception e) { assertEquals("Keine passende neue Version", e.getMessage()); }
+      java.lang.reflect.Field sf = Class.forName("app.tage75.Updater").getDeclaredField("SOURCES"); sf.setAccessible(true); String[] so = (String[]) sf.get(null), alt = so.clone();
+      so[0] = src + "fehlt/"; so[1] = src; try { assertEquals("zweite Quelle springt ein", src, ((org.json.JSONObject) up("latest")).getString("source")); } finally { so[0] = alt[0]; so[1] = alt[1]; }
       apk[5]++; try { up("download", src, info, dir, pr); fail(); } catch (Exception e) { assertEquals("Prüfsumme passt nicht", e.getMessage()); } assertFalse("falsche Datei bleibt nicht liegen", f.exists());
     } finally { s.stop(0); }
   }

@@ -60,7 +60,8 @@ nav button { flex: 1; max-width: 112px; flex-direction: column; gap: 3px; border
 .seg button { font-size: 15px; padding: 8px; } .seg button[aria-pressed=true] { background: var(--acc); border-color: var(--acc); color: var(--on); }
 .opts { margin-top: 6px; font-size: 14.5px; color: var(--muted); } .opts b { color: var(--ink); font-weight: 600; }
 .note { border-left: 0; background: var(--surface); border-radius: 14px; padding: 14px 16px; } .note.hot { background: var(--acc); color: var(--on); } .note.hot button { background: transparent; color: var(--on); border-color: currentColor; } .note.hot .m { color: inherit; }
-.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--acc); border-radius: 4px; }
+.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; } .bar.goal { height: 14px; border-radius: 7px; margin: 6px 0; } .bar.goal i { border-radius: 7px; } .pct { font-size: 30px; line-height: 1; }
+.bar i { display: block; height: 100%; background: var(--acc); border-radius: 4px; }
 
 .wk > button { width: 100%; border: 0; border-radius: 0; background: none; justify-content: flex-start; text-align: left; padding: 11px 16px; min-height: 62px; font-weight: 500; gap: 12px; } .wk > * { padding: 0; }
 .wk .d { width: 38px; font-size: 21px; line-height: 1; } .wk .d small { display: block; font: 500 13px Barlow; color: var(--muted); margin-top: 3px; } .wk .now .d { color: var(--acc); } .wk .g b { font-weight: 600; display: block; }
