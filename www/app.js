@@ -146,7 +146,7 @@ function vToday() {
   const canOff = N && !N.canNotify() ? `<div class="note" style="margin-top:16px"><h3>Erinnerungen sind ausgeschaltet</h3><button style="margin-top:10px" data-a="notify">Einschalten</button></div>` : '';
   return `<div class="row top"><h1 class="g" style="font-size:19px">${viewDay ? `<button class="txt" data-a="viewday" data-d="">${icon(I.left)}Heute</button>` : '75 Tage'}</h1><button data-a="tab" data-id="ziel">Übersicht</button><button class="sq" data-a="settings" aria-label="Einstellungen">${icon(I.gear)}</button></div>
     <div class="hero" data-a="tab" data-id="ziel">${head}${art('machine', c.done ? 1 : c.count / GOAL, `Gaggia, zu ${Math.round((c.done ? 1 : c.count / GOAL) * 100)} Prozent farbig`)}</div>
-    ${msg || again ? `<div style="margin-top:20px">${msg}${again}</div>` : ''}${canOff}${list}
+    ${msg || again ? `<div style="margin-top:20px">${msg}${again}</div>` : ''}${canOff}${newVersion() && !viewDay ? `<div class="note stack" style="margin-top:16px">${vUpdate()}</div>` : ''}${list}
     ${viewDay || !S.setup ? '' : vCoach()}
     ${viewDay ? '' : `<section><h2>Gewicht</h2><form class="row" data-form="weight"><input class="g" inputmode="decimal" name="kg" aria-label="Gewicht in kg" placeholder="Heute in kg" value="${w ? de(w.kg) : ''}"><button>Speichern</button></form></section>`}`;
 }
@@ -446,11 +446,39 @@ function sSettings() {
       ${N ? `<button class="wide" data-a="test">Test-Erinnerung in 10 Sekunden</button><p class="m">Kommt nichts an? Öffne die App-Info und stell den Akkuverbrauch auf „Nicht eingeschränkt“.</p><button class="wide" data-a="appinfo">App-Info öffnen</button>` : ''}</div>
     <div class="box stack"><h3>Gewohnheiten</h3>${habitsOn(S, today()).map(h => `<div class="row"><span class="g">${esc(h.name)}</span>${h.id === 'move' ? '<span class="m">folgt dem Wochenplan</span>' : `<button data-a="hb-edit" data-id="${h.id}">Bearbeiten</button>`}</div>`).join('')}${habitsOn(S, today()).length < 5 ? '<button class="wide" data-a="hb-new">Gewohnheit hinzufügen</button>' : '<p class="m">Fünf reichen. Weniger bleibt eher hängen.</p>'}</div>
     <div class="box stack"><h3>Challenge</h3>${colorPick()}<label>Dein Grund<textarea data-f="why">${esc(S.why)}</textarea></label>${begun ? `<button class="wide" data-a="restart">${ed.sure === 'restart' ? 'Sicher? Heute wird Tag 1' : 'Challenge heute neu starten'}</button>` : `<label>Erster Tag<input type="date" data-f="start" min="${today()}" value="${S.start}"></label><div class="seg">${[0, 3, 5].map(n => chip(S.jokers === n, 'jokers', `data-n="${n}"`, n ? `${n} Joker` : 'Keine Joker')).join('')}</div>`}</div>
-    <div class="box stack"><h3>Daten</h3><p class="m">Alles liegt nur auf diesem Handy, dazu in deinem Google-Backup, falls es eingeschaltet ist. Vor einem Handywechsel bitte sichern.</p><button class="wide" data-a="export">Sicherung speichern</button><button class="wide" data-a="import">Sicherung laden</button></div></div>`];
+    ${N && N.checkUpdate ? `<div class="box stack"><h3>App aktualisieren</h3>${vUpdate()}</div>` : ''}
+    <div class="box stack"><h3>Daten</h3><p class="m">Deine Einträge liegen nur auf diesem Handy, dazu in deinem Google-Backup, falls es eingeschaltet ist. Vor einem Handywechsel bitte sichern.</p><button class="wide" data-a="export">Sicherung speichern</button><button class="wide" data-a="import">Sicherung laden</button></div></div>`];
 }
 function sHabit() {
   const h = S.habits.find(x => x.id === ed.hb);
   return [esc(h.name) || 'Neue Gewohnheit', `<div class="stack"><label>Name<input data-h="${h.id}" data-f="name" value="${esc(h.name)}" maxlength="40"></label>${habitFields(h)}<p class="m">Mini soll so klein sein, dass es auch nach einem Nachtdienst klappt.</p><button class="pri wide" data-a="hb-ok">Fertig</button><button class="txt warn" data-a="hb-del">${ed.sure ? 'Wirklich entfernen?' : 'Gewohnheit entfernen'}</button></div>`];
+}
+
+/* ---------- Update ---------- */
+let upd = { state: '' };
+const newVersion = () => N && N.version && S.update && S.update.info && S.update.info.versionCode > N.version() ? S.update.info : null;
+/** Sucht höchstens zweimal am Tag von selbst, auf Knopfdruck immer. */
+function checkUpdate(manual) {
+  if (!N || !N.checkUpdate || (!manual && S.update && Date.now() - S.update.at < 432e5)) return;
+  upd = { state: manual ? 'checking' : '', manual }; N.checkUpdate(); if (manual) refresh();
+}
+/** Zeichnet neu, aber nie über eine laufende Eingabe. Eine Suche von selbst rührt offene Fenster nicht an. */
+const refresh = () => {
+  if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return;
+  if (sheetFn) { if (upd.manual || upd.state) drawSheet(); } else if (!inWorkout && !flex) render();
+};
+window.appUpdate = (state, v) => {
+  if (state === 'latest') { S.update = { at: Date.now(), info: v }; save(false); upd = { state: upd.manual && !newVersion() ? 'current' : '', manual: upd.manual }; }
+  else if (state === 'offline') { if (!upd.manual) return; upd = { state }; }
+  else upd = { state, p: v };
+  refresh();
+};
+function vUpdate() {
+  const n = newVersion(), T = { checking: 'Suche läuft …', current: 'Du hast die neueste Version.', offline: 'Gerade ist keine Update-Quelle erreichbar. Prüf dein Internet und versuch es später noch einmal.', progress: `Lädt, ${upd.p || 0} Prozent`, installing: 'Android fragt gleich, ob du aktualisieren willst.', permission: 'Erlaube der App einmal, Updates zu installieren. Tippe danach noch einmal auf Aktualisieren.', cancelled: 'Abgebrochen. Du kannst es jederzeit wieder versuchen.', failed: 'Das hat nicht geklappt. Deine App läuft unverändert weiter.' };
+  const busy = ['checking', 'progress', 'installing'].includes(upd.state);
+  return `${n ? `<div><h3>Version ${esc(n.versionName)} ist da</h3>${Array.isArray(n.notes) ? `<ul style="margin:6px 0 0;padding-left:20px">${n.notes.slice(0, 6).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>` : ''}
+    ${T[upd.state] ? `<p role="status">${T[upd.state]}</p>` : ''}${upd.state === 'progress' ? `<div class="bar"><i style="width:${+upd.p || 0}%"></i></div>` : ''}
+    ${n ? `<button class="pri wide" data-a="update" ${busy ? 'disabled' : ''}>Jetzt aktualisieren</button>` : `<button class="wide" data-a="update-check" ${busy ? 'disabled' : ''}>Nach Update suchen</button>`}<p class="m">Deine Einträge und deine Serie bleiben erhalten.</p>`;
 }
 
 /* ---------- Dateien ---------- */
@@ -559,6 +587,8 @@ const A = {
   slept: b => { const t = today(), h = +b.n, o = S.sleeps.find(x => x.d === t); S.sleeps = S.sleeps.filter(x => x.d !== t); if (!o || o.h !== h) S.sleeps.push({ d: t, h }); save(false); render(); },
   room: b => { const i = +b.i; S.room = S.room.includes(i) ? S.room.filter(x => x !== i) : [...S.room, i]; save(false); render(); },
   wake: () => { ed = {}; sheet(() => ['Aufstehzeit', `<div class="stack"><label>An Arbeitstagen stehe ich auf um<input type="time" data-f="wake" value="${S.sleep.wake}"></label><label>So lange will ich schlafen<select data-f="hours">${[7, 7.5, 8, 8.5].map(n => `<option value="${n}" ${S.sleep.hours === n ? 'selected' : ''}>${de(n)} Stunden</option>`).join('')}</select></label><p class="m">Daraus rechnet die App Bettzeit, letzten Kaffee und die Erinnerung zum Runterfahren.</p><button class="pri wide" data-a="close">Fertig</button></div>`]); },
+  'update-check': () => checkUpdate(true),
+  update: () => { save(false); write('state_bak', JSON.stringify(S)); upd = { state: 'progress', p: 0, manual: true }; refresh(); N.installUpdate(); },
   go: b => { closeSheet(); go(b.id); },
   measure: () => { ed = {}; sheet(() => ['Messen', `<form class="stack" data-form="measure"><label>Bauchumfang in cm<input name="waist" inputmode="decimal"></label><p class="m">Morgens, Maßband auf Höhe des Bauchnabels, normal ausatmen.</p><label>Abstand Finger bis Boden in cm<input name="reach" inputmode="decimal"></label><p class="m">Beine gestreckt, langsam nach vorn beugen. Null heißt: Du berührst den Boden. Alle vier Wochen reicht.</p><button class="pri wide">Speichern</button></form>`]); },
   wgoal: () => { ed = {}; sheet(() => ['Gewichtsziel', `<form class="stack" data-form="wgoal"><label>Startgewicht in kg<input name="s" inputmode="decimal" value="${de(S.startKg)}"></label><label>Abnehmen um kg<input name="l" inputmode="decimal" value="${de(S.loseKg)}"></label><button class="pri wide">Speichern</button></form>`]); },
@@ -626,6 +656,7 @@ window.appResume = () => {
     else if (r === 'training') { if (S.draft) { tab = 'training'; openWorkout(); } else go('training'); }
     else { if (inWorkout) leaveWorkout(); go({ 'woche-neu': 'woche', gewicht: 'gewicht', schlaf: 'schlaf' }[r] || 'heute'); if (r === 'woche-neu') { weekOff = wday(today()) === 6 ? 1 : 0; render(true); A.planweek({}); } if (r === 'gestern') { const y = addDays(today(), -1); if (challenge(S, today()).status[y] === 'pending') { viewDay = y; render(true); } } }
   } else if (!sheetFn && !flex && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) render();
-  if (S.setup) { freezeWeek(); syncReminders(); }
+  if (upd.state === 'installing' || upd.state === 'permission') upd = { state: '' };
+  if (S.setup) { freezeWeek(); syncReminders(); checkUpdate(); }
 };
 render(); window.appResume();

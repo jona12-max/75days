@@ -23,12 +23,16 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import java.io.File;
 import java.io.OutputStream;
+import java.lang.ref.WeakReference;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final int REQ_FILE = 1, REQ_EXPORT = 2, REQ_NOTIFY = 3;
     static volatile boolean visible;
+    private static WeakReference<MainActivity> current = new WeakReference<MainActivity>(null);
+    private static volatile boolean updating;
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
@@ -38,6 +42,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        current = new WeakReference<MainActivity>(this);
         Alarms.channels(this);
         takeRoute(getIntent());
         FrameLayout root = new FrameLayout(this);
@@ -105,6 +110,18 @@ public class MainActivity extends Activity {
     private void takeRoute(Intent i) {
         String r = i == null ? null : i.getStringExtra("route");
         route = r == null ? "" : r;
+    }
+
+    /** Meldet der Oberfläche den Stand eines Updates. */
+    static void updateState(final String state, final Object value) {
+        final MainActivity a = current.get();
+        if (a == null) return;
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (!a.isDestroyed()) a.js("window.appUpdate&&appUpdate(" + JSONObject.quote(state) + "," + (value == null ? "null" : value.toString()) + ")");
+            }
+        });
     }
 
     private void js(String code) {
@@ -238,6 +255,55 @@ public class MainActivity extends Activity {
         public void rest(double at) {
             if (at > 0) Alarms.set(c, Alarms.REST_ID, (long) at, "Pause vorbei", "Weiter mit dem nächsten Satz.", "pause", "training");
             else Alarms.cancel(c, Alarms.REST_ID);
+        }
+
+        @JavascriptInterface
+        public int version() {
+            return Updater.installed(c);
+        }
+
+        @JavascriptInterface
+        public void checkUpdate() {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        updateState("latest", Updater.latest(Updater.SOURCE));
+                    } catch (Exception e) {
+                        updateState("offline", null);
+                    }
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void installUpdate() {
+            if (!c.getPackageManager().canRequestPackageInstalls()) {
+                updateState("permission", null);
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                return;
+            }
+            if (updating) return;
+            updating = true;
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        File f = Updater.download(Updater.SOURCE, Updater.latest(Updater.SOURCE), c.getCacheDir(), new Updater.Progress() {
+                            @Override
+                            public void percent(int p) {
+                                updateState("progress", p);
+                            }
+                        });
+                        updateState("installing", null);
+                        Updater.install(c, f);
+                    } catch (Exception e) {
+                        updateState("failed", null);
+                    } finally {
+                        updating = false;
+                    }
+                }
+            }).start();
         }
 
         @JavascriptInterface

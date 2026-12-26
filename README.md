@@ -9,4 +9,10 @@ Android-App: 75-Tage-Challenge mit Wochenplan, Workout-Tracker, Laufprotokoll, G
 - `build.sh` baut und signiert die APK, Voraussetzungen stehen in der Datei
 
 Für ein Update `versionCode` in `AndroidManifest.xml` erhöhen und mit demselben Schlüssel signieren (liegt absichtlich nicht im Repo), sonst lässt sich die App nicht über die alte installieren.
+Neue Version ausliefern (die App lädt nur aus dem öffentlichen Repo `jona12-max/75days-updates`, dort liegen `version.json` und die APK, sonst nichts):
+1. `versionCode` und `versionName` erhöhen, Tests laufen lassen, `./build.sh`
+2. `./release.sh <Klon von 75days-updates> "Neuerung 1" "Neuerung 2"`, dort committen und pushen
+
+`Updater.java` prüft Prüfsumme, Paketname und Version, Android prüft die Signatur. Die Einträge liegen im App-Speicher und bleiben bei einem Update liegen.
+
 Der Zustand hat eine Versionsnummer (`v`, jetzt 2), `upgrade()` in `app.js` ergänzt neue Felder. Ein Foodtracker kann dort als neues Feld dazukommen.

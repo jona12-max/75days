@@ -90,7 +90,7 @@ const TYPES = {
   ruhe: { name: 'Ruhetag', short: 'Ruhe', full: '', mini: '' },
   walk: { name: 'Spaziergang', short: 'Gehen', full: '30 Min. zügig gehen', mini: '10 Min. gehen' },
 };
-// Jonas Dienste: R bis 13 oder 14 Uhr, D 8 bis 20:30 Uhr, N 25 Stunden von 8 Uhr bis 9 Uhr am Folgetag.
+// Dienste: R bis 13 oder 14 Uhr, D 8 bis 20:30 Uhr, N 25 Stunden von 8 Uhr bis 9 Uhr am Folgetag.
 const SHIFTS = { '': 'Offen', R: 'Normal', D: 'Tagdienst', N: 'Nacht', F: 'Frei' };
 const SHIFT_KEYS = ['R', 'D', 'N', 'F'];
 
@@ -120,7 +120,7 @@ function defaultState() {
     ],
     days: {}, weeks: {},
     routines: JSON.parse(JSON.stringify(ROUTINES)), custom: [],
-    workouts: [], draft: null, runs: [], weights: [], startKg: null, loseKg: 10, auto: [], flex: [], measures: [], sleeps: [], room: [], sleep: { wake: '06:30', hours: 7.5 },
+    workouts: [], draft: null, runs: [], weights: [], startKg: null, loseKg: 10, auto: [], flex: [], measures: [], sleeps: [], room: [], update: null, sleep: { wake: '06:30', hours: 7.5 },
     remind: { lead: 30, plan: true, planAt: '18:00', train: true, flex: true, bed: true, check: true, checkAt: '20:30', weigh: false, weighAt: '07:00' },
   };
 }
