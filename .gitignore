@@ -10,3 +10,4 @@ pass.txt
 *.keystore
 
 *.apk
+!update/*.apk
