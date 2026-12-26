@@ -1,0 +1,12 @@
+build/
+node_modules/
+target/
+
+# Signaturschlüssel gehören nicht ins Repo
+signing/
+pass.txt
+*.p12
+*.jks
+*.keystore
+
+*.apk

@@ -1,0 +1,10 @@
+const p=require('puppeteer-core');
+exports.open=async(o={})=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--allow-file-access-from-files']});const g=await b.newPage();
+await g.setViewport({width:o.w||390,height:o.h||844,deviceScaleFactor:o.s||1});if(o.dark)await g.emulateMediaFeatures([{name:'prefers-color-scheme',value:'dark'}]);
+await g.emulateTimezone('Europe/Berlin');
+g.errs=[];g.on('pageerror',e=>g.errs.push(e.message));g.on('console',m=>m.type()==='error'&&g.errs.push(m.text()));
+if(o.now)await g.evaluateOnNewDocument(t=>{const D=Date,off=t-D.now();window.__off=off;class X extends D{constructor(...a){a.length?super(...a):super(D.now()+window.__off)}static now(){return D.now()+window.__off}};window.Date=X},o.now);
+if(o.state)await g.evaluateOnNewDocument(s=>{if(!localStorage.getItem('state'))localStorage.setItem('state',s)},JSON.stringify(o.state));
+await g.goto('file://'+process.env.HOME+'/app/www/index.html');await new Promise(r=>setTimeout(r,400));
+g.tap=async(q)=>{const ok=await g.evaluate(q=>{const e=[...document.querySelectorAll('button,a')].filter(x=>x.offsetParent&&!x.disabled&&(x.closest('dialog')||!document.querySelector('dialog[open]'))).find(x=>x.matches(q.startsWith('[')?q:'nope')||x.textContent.trim().startsWith(q));if(e)e.click();return !!e},q);if(!ok)throw Error('kein Knopf: '+q);await new Promise(r=>setTimeout(r,60))};
+return [b,g]};
